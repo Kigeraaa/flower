@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Favorite Person</title>
+    <style>
+        /* --- DYNAMIC BACKGROUNDS --- */
+        body {
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            transition: background 2s ease-in-out;
+        }
+
+        /* Time of Day Themes */
+        body.morning { background: linear-gradient(135deg, #ff9a9e, #fecfef); }
+        body.day { background: linear-gradient(135deg, #a1c4fd, #c2e9fb); }
+        body.sunset { background: linear-gradient(135deg, #ff7e5f, #feb47b); }
+        body.night { background: linear-gradient(135deg, #0f0c20, #150a21, #05020a); }
+
+        /* --- UI ELEMENTS --- */
+        .instruction {
+            position: absolute;
+            top: 70px;
+            width: 100%;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            text-shadow: 0 0 5px rgba(0,0,0,0.3);
+            pointer-events: none;
+            animation: pulse 2s infinite alternate;
+            z-index: 5;
+        }
+
+        @keyframes pulse { from { opacity: 0.5; } to { opacity: 1; } }
+
+        /* Blush Meter */
+        .blush-meter {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.1rem;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.5s ease;
+        }
+
+        /* Music Player */
+        .music-player {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            padding: 10px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+        }
+        .music-player button {
+            background: #fff;
+            border: none;
+            color: #ff1493;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* --- FIREFLIES --- */
+        .firefly {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px #fffcb0;
+            opacity: 0;
+            animation: drift 10s infinite linear, flash 4s infinite ease-in-out;
+            pointer-events: none;
+            z-index: 0;
+        }
+        @keyframes drift {
+            0% { transform: translateY(0) translateX(0); }
+            100% { transform: translateY(-100vh) translateX(50px); }
+        }
+        @keyframes flash {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 0.8; }
+        }
+
+        /* --- THE GARDEN & BLOOMING --- */
+        .garden {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding-bottom: 80px;
+            box-sizing: border-box;
+            z-index: 1;
+        }
+
+        .flower-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            cursor: pointer;
+            transform: scale(0) translateY(50px);
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .flower-wrapper.bloomed {
+            transform: scale(1) translateY(0);
+        }
+        .flower-wrapper.bloomed:hover {
+            transform: scale(1.08) translateY(-10px);
+        }
+
+        .stem { width: 6px; height: 150px; background: linear-gradient(to top, #1b4d22, #2e7d32); border-radius: 4px; z-index: 1; position: relative; }
+        .leaf { position: absolute; width: 30px; height: 15px; background: #2e7d32; border-radius: 100px 0; top: 40px; left: 5px; transform: rotate(15deg); }
+        .leaf.right { border-radius: 0 100px; left: -29px; top: 70px; transform: rotate(-15deg); }
+
+        /* Flowers */
+        .lotus { position: relative; width: 100px; height: 100px; margin-bottom: -15px; z-index: 2; }
+        .lotus-petal { position: absolute; width: 40px; height: 90px; background: linear-gradient(to top, #ff758c, #ff7eb3, #ffb6c1); border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; bottom: 0; left: 30px; transform-origin: bottom center; }
+        .lotus.purple .lotus-petal { background: linear-gradient(to top, #b19ffb, #e2bbfd, #f3e5f5); }
+        .lotus.blue .lotus-petal { background: linear-gradient(to top, #4fa8ff, #90caf9, #e3f2fd); }
+        .lp1 { transform: rotate(0deg); } .lp2 { transform: rotate(25deg); } .lp3 { transform: rotate(-25deg); } .lp4 { transform: rotate(50deg); } .lp5 { transform: rotate(-50deg); } .lp6 { transform: rotate(75deg); } .lp7 { transform: rotate(-75deg); }
+
+        .rose { position: relative; width: 80px; height: 80px; margin-bottom: -10px; z-index: 2; }
+        .rose-petal { position: absolute; width: 50px; height: 50px; border-radius: 50%; bottom: 15px; left: 15px; transform-origin: center; }
+        .rose.red .rose-petal { background: radial-gradient(circle, #ff2a4b, #b70926); box-shadow: inset 0 0 10px rgba(0,0,0,0.3); }
+        .rose.white .rose-petal { background: radial-gradient(circle, #ffffff, #f0e6ef); box-shadow: inset 0 0 5px rgba(0,0,0,0.1); }
+        .rp1 { transform: scale(1); border-radius: 40% 60% 50% 50%; } .rp2 { transform: rotate(45deg) scale(0.9); } .rp3 { transform: rotate(90deg) scale(0.8); } .rp4 { transform: rotate(135deg) scale(0.7); } .rp5 { transform: rotate(180deg) scale(0.5); width:40px; height:40px; top:20px; left:20px; }
+
+        .lily { position: relative; width: 90px; height: 90px; margin-bottom: -10px; z-index: 2; }
+        .lily-petal { position: absolute; width: 26px; height: 85px; border-radius: 50% 50% 0 0; bottom: 0; left: 32px; transform-origin: bottom center; clip-path: polygon(50% 0%, 100% 30%, 100% 100%, 0 100%, 0% 30%); }
+        .lily.pink .lily-petal { background: linear-gradient(to top, #ff4081, #ff80ab, #fce4ec); }
+        .lily.yellow .lily-petal { background: linear-gradient(to top, #ffb300, #ffe082, #fffde7); }
+        .ly1 { transform: rotate(0deg); } .ly2 { transform: rotate(60deg); } .ly3 { transform: rotate(120deg); } .ly4 { transform: rotate(180deg); } .ly5 { transform: rotate(240deg); } .ly6 { transform: rotate(300deg); }
+
+        /* --- GLASS TILES & TYPING EFFECT --- */
+        .glass-tile {
+            position: absolute;
+            padding: 20px 25px;
+            max-width: 320px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            color: #ffffff;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            opacity: 0;
+            transform: scale(0.7) translateY(20px);
+            transition: all 0.4s ease;
+            z-index: 10;
+            cursor: pointer;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+        .glass-tile.show { opacity: 1; transform: scale(1) translateY(0); }
+        .glass-tile.spicy {
+            max-width: 450px; font-size: 1.5rem; font-weight: bold;
+            background: rgba(255, 20, 147, 0.2); border: 2px solid rgba(255, 105, 180, 0.6);
+            text-shadow: 0 0 10px #ff1493, 0 0 20px #ff69b4;
+            box-shadow: 0 0 30px rgba(255, 20, 147, 0.6);
+            animation: pulseGlow 2s infinite alternate;
+        }
+        @keyframes pulseGlow { 0% { box-shadow: 0 0 25px rgba(255, 20, 147, 0.4); } 100% { box-shadow: 0 0 50px rgba(255, 20, 147, 0.9); } }
+
+        /* Typing Cursor */
+        .cursor::after { content: '|'; animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* --- HIDDEN PHOTO VAULT --- */
+        .photo-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.5s;
+        }
+        .photo-modal-overlay.active { opacity: 1; pointer-events: all; }
+        
+        .polaroid {
+            background: #fff; padding: 15px 15px 40px 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            transform: rotate(-3deg) scale(0.8); transition: transform 0.5s;
+            max-width: 300px; text-align: center;
+        }
+        .photo-modal-overlay.active .polaroid { transform: rotate(-3deg) scale(1); }
+        
+        .polaroid img { width: 100%; height: auto; border: 1px solid #ddd; }
+        .polaroid-caption { font-family: 'Brush Script MT', cursive, sans-serif; font-size: 1.8rem; color: #333; margin-top: 15px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="blush-meter" id="blush-meter">
+        Blush Meter: <span id="hearts">🤍🤍🤍🤍🤍🤍🤍🤍</span>
+    </div>
+
+    <div class="music-player">
+        <audio id="bg-music" src="your-song.mp3" loop></audio>
+        <button id="music-btn" onclick="toggleMusic()">🎵 Play Music</button>
+    </div>
+
+    <div class="instruction">🌸 Tap the flowers to see what I'm thinking 🌸</div>
+
+    <div class="photo-modal-overlay" id="photo-modal" onclick="closePhoto()">
+        <div class="polaroid">
+            <img src="our-photo.png" alt="Us">
+            <div class="polaroid-caption">My Absolute Favorite</div>
+        </div>
+    </div>
+
+    <div class="garden">
+        <div class="flower-wrapper" onclick="spawnQuote()"><div class="lotus"><div class="lotus-petal lp1"></div><div class="lotus-petal lp2"></div><div class="lotus-petal lp3"></div><div class="lotus-petal lp4"></div><div class="lotus-petal lp5"></div><div class="lotus-petal lp6"></div><div class="lotus-petal lp7"></div></div><div class="stem"><div class="leaf"></div></div></div>
+        
+        <div class="flower-wrapper" onclick="spawnQuote()"><div class="rose red"><div class="rose-petal rp1"></div><div class="rose-petal rp2"></div><div class="rose-petal rp3"></div><div class="rose-petal rp4"></div><div class="rose-petal rp5"></div></div><div class="stem"><div class="leaf right"></div></div></div>
+        
+        <div class="flower-wrapper" onclick="spawnQuote()"><div class="lily pink"><div class="lily-petal ly1"></div><div class="lily-petal ly2"></div><div class="lily-petal ly3"></div><div class="lily-petal ly4"></div><div class="lily-petal ly5"></div><div class="lily-petal ly6"></div></div><div class="stem"><div class="leaf"></div></div></div>
+        
+        <div class="flower-wrapper" id="secret-flower"><div class="lotus purple"><div class="lotus-petal lp1"></div><div class="lotus-petal lp2"></div><div class="lotus-petal lp3"></div><div class="lotus-petal lp4"></div><div class="lotus-petal lp5"></div><div class="lotus-petal lp6"></div><div class="lotus-petal lp7"></div></div><div class="stem"><div class="leaf right"></div></div></div>
+
+        <div class="flower-wrapper" onclick="spawnQuote()"><div class="lily yellow"><div class="lily-petal ly1"></div><div class="lily-petal ly2"></div><div class="lily-petal ly3"></div><div class="lily-petal ly4"></div><div class="lily-petal ly5"></div><div class="lily-petal ly6"></div></div><div class="stem"><div class="leaf"></div></div></div>
+        
+        <div class="flower-wrapper" onclick="spawnQuote()"><div class="lotus blue"><div class="lotus-petal lp1"></div><div class="lotus-petal lp2"></div><div class="lotus-petal lp3"></div><div class="lotus-petal lp4"></div><div class="lotus-petal lp5"></div><div class="lotus-petal lp6"></div><div class="lotus-petal lp7"></div></div><div class="stem"><div class="leaf right"></div></div></div>
+        
+        <div class="flower-wrapper" onclick="spawnQuote()"><div class="rose white"><div class="rose-petal rp1"></div><div class="rose-petal rp2"></div><div class="rose-petal rp3"></div><div class="rose-petal rp4"></div><div class="rose-petal rp5"></div></div><div class="stem"><div class="leaf"></div></div></div>
+    </div>
+
+    <script>
+        // --- 1. INITIALIZATION & TIME OF DAY ---
+        window.onload = function() {
+            const hour = new Date().getHours();
+            if (hour >= 6 && hour < 12) document.body.className = 'morning';
+            else if (hour >= 12 && hour < 17) document.body.className = 'day';
+            else if (hour >= 17 && hour < 20) document.body.className = 'sunset';
+            else document.body.className = 'night';
+
+            const flowers = document.querySelectorAll('.flower-wrapper');
+            flowers.forEach((flower, index) => {
+                setTimeout(() => { flower.classList.add('bloomed'); }, index * 200 + 500);
+            });
+
+            for(let i=0; i<30; i++) {
+                let firefly = document.createElement('div');
+                firefly.className = 'firefly';
+                firefly.style.left = Math.random() * 100 + 'vw';
+                firefly.style.animationDelay = Math.random() * 5 + 's';
+                firefly.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                document.body.appendChild(firefly);
+            }
+        };
+
+        // --- 2. SECRET PHOTO VAULT ---
+        document.getElementById('secret-flower').onclick = function() {
+            document.getElementById('photo-modal').classList.add('active');
+        };
+        function closePhoto() {
+            document.getElementById('photo-modal').classList.remove('active');
+        }
+
+        // --- 3. QUOTES, TYPEWRITER & BLUSH METER ---
+        const regularQuotes = [
+            "You are my absolute favorite distraction—and you look stunning today.",
+            "I love your smile, but I love making you blush even more.",
+            "My goal is to make you laugh, then make you breathless.",
+            "You are incredibly sexy, incredibly funny, and entirely mine.",
+            "I love your beautiful mind, but your body is a very close second.",
+            "I find you completely irresistible, especially when you're laughing at my jokes.",
+            "You are the finest, funniest human I know, and I’m totally hooked.",
+            "You are my favorite person, and my absolute favorite thing to do."
+        ];
+        const finalSpicyQuote = "I love you so much, and God, I want to fuck you right now.";
+
+        let shuffledQuotes = regularQuotes.sort(() => Math.random() - 0.5);
+        let totalQuotesServed = 0;
+        let isTyping = false;
+
+        function updateBlushMeter() {
+            const heartsSpan = document.getElementById('hearts');
+            let hearts = "";
+            for(let i = 0; i < 8; i++) {
+                if(i < totalQuotesServed) hearts += "💖";
+                else hearts += "🤍";
+            }
+            heartsSpan.innerText = hearts;
+
+            if(totalQuotesServed >= regularQuotes.length + 1) {
+                document.getElementById('blush-meter').style.background = "rgba(255, 20, 147, 0.4)";
+                document.getElementById('blush-meter').style.transform = "scale(1.1)";
+                document.getElementById('blush-meter').innerHTML = "Status: <span style='color:#ffb6c1'>Completely Breathless 🔥</span>";
+            }
+        }
+
+        function spawnQuote() {
+            if (totalQuotesServed > regularQuotes.length || isTyping) return;
+
+            let fullText = "";
+            let isFinal = false;
+
+            if (totalQuotesServed < regularQuotes.length) {
+                fullText = shuffledQuotes[totalQuotesServed];
+            } else {
+                fullText = finalSpicyQuote;
+                isFinal = true;
+            }
+
+            totalQuotesServed++;
+            updateBlushMeter();
+
+            const tile = document.createElement('div');
+            tile.className = 'glass-tile cursor';
+            if (isFinal) tile.className += ' spicy';
+
+            if (isFinal) {
+                tile.style.left = (window.innerWidth / 2) - 225 + 'px'; 
+                tile.style.top = (window.innerHeight / 2) - 100 + 'px';
+            } else {
+                tile.style.left = Math.random() * (window.innerWidth - 340) + 20 + 'px';
+                tile.style.top = Math.random() * (window.innerHeight - 350) + 60 + 'px';
+            }
+
+            tile.onclick = function() {
+                if(isTyping) return; 
+                tile.style.opacity = '0';
+                tile.style.transform = 'scale(0.8) translateY(-20px)';
+                setTimeout(() => tile.remove(), 400);
+            };
+
+            document.body.appendChild(tile);
+            setTimeout(() => { tile.classList.add('show'); }, 50);
+
+            isTyping = true;
+            let i = 0;
+            let typeInterval = setInterval(() => {
+                tile.innerText = fullText.substring(0, i);
+                i++;
+                if (i > fullText.length) {
+                    clearInterval(typeInterval);
+                    tile.classList.remove('cursor');
+                    isTyping = false;
+                }
+            }, 50); 
+        }
+
+        // --- 4. MUSIC CONTROLS ---
+        function toggleMusic() {
+            const music = document.getElementById('bg-music');
+            const btn = document.getElementById('music-btn');
+            if (music.paused) {
+                music.play();
+                btn.innerText = "⏸ Pause Music";
+            } else {
+                music.pause();
+                btn.innerText = "🎵 Play Music";
+            }
+        }
+    </script>
+</body>
+</html>
